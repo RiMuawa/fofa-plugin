@@ -2620,7 +2620,12 @@ ${ICON_CSS}`;
     applyToolboxTheme();
   }
   function cycleToolboxTheme() {
-    setToolboxTheme(toolboxMode === "auto" ? "dark" : toolboxMode === "dark" ? "light" : "auto");
+    const next = toolboxMode === "auto" ? "dark" : toolboxMode === "dark" ? "light" : "auto";
+    if (typeof document.startViewTransition === "function") {
+      document.startViewTransition(() => setToolboxTheme(next));
+    } else {
+      setToolboxTheme(next);
+    }
   }
   function initTheme() {
     applyToolboxTheme();
@@ -2768,7 +2773,7 @@ ${ICON_CSS}`;
     const b = document.createElement("div");
     b.id = "fofa-toolbox-btn";
     b.innerHTML = ic("toolbox") + " 工具箱";
-    b.title = "打开工具箱（Alt+Q）：指纹库 / 查询编辑器";
+    b.title = "打开工具箱（Ctrl+Shift+F）：指纹库 / 查询编辑器";
     b.addEventListener("click", (e) => {
       e.stopPropagation();
       if (document.getElementById("fofa-toolbox-box")) closeToolbox(true);
@@ -4110,7 +4115,8 @@ ${ICON_CSS}`;
     const p = document.getElementById("fofa-toolbox-stage-panel");
     if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest("#fofa-toolbox-stage-bar"))) hideStagePanel();
     const lib = document.getElementById("fofa-toolbox-box");
-    if (lib && !lib.contains(e.target) && !(e.target.closest && e.target.closest("#fofa-toolbox-btn,#fofa-imp-toast,#fofa-kb-lightbox,#fofa-preset-mgr,#fofa-export-choice"))) closeToolbox(true);
+    const onFofaThemeBtn = !!(e.target.closest && e.target.closest("button") && e.target.closest("button").querySelector('svg path[d^="M9.057"]'));
+    if (!onFofaThemeBtn && lib && !lib.contains(e.target) && !(e.target.closest && e.target.closest("#fofa-toolbox-btn,#fofa-imp-toast,#fofa-kb-lightbox,#fofa-preset-mgr,#fofa-export-choice"))) closeToolbox(true);
   }, true);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -4131,13 +4137,13 @@ ${ICON_CSS}`;
     }
   }, true);
   document.addEventListener("keydown", (e) => {
-    if (!e.altKey || e.ctrlKey || e.shiftKey || e.isComposing) return;
-    if (e.code === "KeyQ") {
+    if (e.ctrlKey && e.shiftKey && !e.altKey && !e.isComposing && e.code === "KeyF") {
       e.preventDefault();
       if (document.getElementById("fofa-toolbox-box")) closeToolbox(true);
       else openToolbox();
       return;
     }
+    if (!e.altKey || e.ctrlKey || e.shiftKey || e.isComposing) return;
     const pane = document.querySelector("#fofa-toolbox-box .fx-t-pane-edit");
     if (pane && pane.classList.contains("on") && editMain) {
       if (e.code === "KeyA") {
