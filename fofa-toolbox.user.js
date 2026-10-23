@@ -170,11 +170,14 @@
     const yesterday = fmtDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
     return String(val || "").replace(/yesterday/gi, yesterday).replace(/lastmonth/gi, monthAgoOf(now));
   }
-  const AFTER_VAL_RE = /(after\s*={1,2}(?!=)\s*")([^"]*)(")/g;
+  const AFTER_VAL_RE = /((?:after|before)\s*={1,2}(?!=)\s*")([^"]*)(")/g;
   function resolveQuery(q, monthMode, now) {
     now = now || /* @__PURE__ */ new Date();
     let out = String(q || "");
-    out = out.replace(AFTER_VAL_RE, (m, a, val, b) => a + (monthMode ? monthAgoOf(now) : substituteBuiltinSyntax(val, now)) + b);
+    out = out.replace(AFTER_VAL_RE, (m, a, val, b) => {
+      const v = monthMode && /^after\s*={1,2}(?!=)/.test(a) ? monthAgoOf(now) : substituteBuiltinSyntax(val, now);
+      return a + v + b;
+    });
     return out;
   }
   function hasBuiltinSyntax(q) {
@@ -4072,7 +4075,7 @@ ${ICON_CSS}`;
     });
     pane.querySelector(".fx-e-search").addEventListener("click", () => {
       const q = editor.getQuery();
-      if (q) openTab(q);
+      if (q) openTab(resolveQuery(q, false));
     });
     pane.querySelector(".fx-e-copy").addEventListener("click", (ev) => {
       const q = editor.getQuery();
@@ -4083,7 +4086,7 @@ ${ICON_CSS}`;
         const q = editor.getQuery();
         if (q) {
           e.preventDefault();
-          openTab(q);
+          openTab(resolveQuery(q, false));
         }
       }
     });
