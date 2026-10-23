@@ -188,6 +188,53 @@
     });
     return hit;
   }
+  const CATEGORY_VALUES = ["路由器", "视频监控", "交换机", "ADSL", "防火墙", "打印机", "其他网络设备"];
+  const COUNTRY_HEAD = "CN 中国,US 美国,HK 香港,TW 台湾,JP 日本,KR 韩国,SG 新加坡,DE 德国,FR 法国,GB 英国,RU 俄罗斯,CA 加拿大,AU 澳大利亚,NL 荷兰,IN 印度,BR 巴西,VN 越南,TH 泰国,MY 马来西亚,ID 印度尼西亚,PH 菲律宾,IT 意大利,ES 西班牙,CH 瑞士,SE 瑞典,AT 奥地利,PL 波兰,UA 乌克兰,TR 土耳其,IR 伊朗,KP 朝鲜,KZ 哈萨克斯坦,SA 沙特阿拉伯,AE 阿联酋,IL 以色列,EG 埃及,ZA 南非,MX 墨西哥,AR 阿根廷";
+  const COUNTRY_REST = "AD 安道尔,AF 阿富汗,AG 安提瓜和巴布达,AI 安圭拉,AL 阿尔巴尼亚,AM 亚美尼亚,AO 安哥拉,AQ 南极洲,AS 美属萨摩亚,AW 阿鲁巴,AX 奥兰群岛,AZ 阿塞拜疆,BA 波黑,BB 巴巴多斯,BD 孟加拉国,BE 比利时,BF 布基纳法索,BG 保加利亚,BH 巴林,BI 布隆迪,BJ 贝宁,BL 圣巴泰勒米,BM 百慕大,BN 文莱,BO 玻利维亚,BQ 荷属加勒比区,BS 巴哈马,BT 不丹,BV 布韦岛,BW 博茨瓦纳,BY 白俄罗斯,BZ 伯利兹,CC 科科斯群岛,CD 刚果（金）,CF 中非,CG 刚果（布）,CI 科特迪瓦,CK 库克群岛,CL 智利,CM 喀麦隆,CO 哥伦比亚,CR 哥斯达黎加,CU 古巴,CV 佛得角,CW 库拉索,CX 圣诞岛,CY 塞浦路斯,CZ 捷克,DJ 吉布提,DK 丹麦,DM 多米尼克,DO 多米尼加,DZ 阿尔及利亚,EC 厄瓜多尔,EE 爱沙尼亚,EH 西撒哈拉,ER 厄立特里亚,ET 埃塞俄比亚,FI 芬兰,FJ 斐济,FK 福克兰群岛,FM 密克罗尼西亚,FO 法罗群岛,GA 加蓬,GD 格林纳达,GE 格鲁吉亚,GF 法属圭亚那,GG 根西岛,GH 加纳,GI 直布罗陀,GL 格陵兰,GM 冈比亚,GN 几内亚,GP 瓜德罗普,GQ 赤道几内亚,GR 希腊,GS 南乔治亚和南桑威奇,GT 危地马拉,GU 关岛,GW 几内亚比绍,GY 圭亚那,HM 赫德岛,HN 洪都拉斯,HR 克罗地亚,HT 海地,HU 匈牙利,IE 爱尔兰,IM 马恩岛,IO 英属印度洋领地,IQ 伊拉克,IS 冰岛,JE 泽西岛,JM 牙买加,JO 约旦,KE 肯尼亚,KG 吉尔吉斯斯坦,KH 柬埔寨,KI 基里巴斯,KM 科摩罗,KN 圣基茨和尼维斯,KW 科威特,KY 开曼群岛,LA 老挝,LB 黎巴嫩,LC 圣卢西亚,LI 列支敦士登,LK 斯里兰卡,LR 利比里亚,LS 莱索托,LT 立陶宛,LU 卢森堡,LV 拉脱维亚,LY 利比亚,MA 摩洛哥,MC 摩纳哥,MD 摩尔多瓦,ME 黑山,MF 法属圣马丁,MG 马达加斯加,MH 马绍尔群岛,MK 北马其顿,ML 马里,MM 缅甸,MN 蒙古,MO 澳门,MP 北马里亚纳群岛,MQ 马提尼克,MR 毛里塔尼亚,MS 蒙特塞拉特,MT 马耳他,MU 毛里求斯,MV 马尔代夫,MW 马拉维,MZ 莫桑比克,NA 纳米比亚,NC 新喀里多尼亚,NE 尼日尔,NF 诺福克岛,NG 尼日利亚,NI 尼加拉瓜,NO 挪威,NP 尼泊尔,NR 瑙鲁,NU 纽埃,NZ 新西兰,OM 阿曼,PA 巴拿马,PE 秘鲁,PF 法属波利尼西亚,PG 巴布亚新几内亚,PK 巴基斯坦,PM 圣皮埃尔和密克隆,PN 皮特凯恩群岛,PR 波多黎各,PS 巴勒斯坦,PT 葡萄牙,PW 帕劳,PY 巴拉圭,QA 卡塔尔,RE 留尼汪,RO 罗马尼亚,RS 塞尔维亚,RW 卢旺达,SB 所罗门群岛,SC 塞舌尔,SD 苏丹,SH 圣赫勒拿,SI 斯洛文尼亚,SJ 斯瓦尔巴和扬马延,SK 斯洛伐克,SL 塞拉利昂,SM 圣马力诺,SN 塞内加尔,SO 索马里,SR 苏里南,SS 南苏丹,ST 圣多美和普林西比,SV 萨尔瓦多,SX 荷属圣马丁,SY 叙利亚,SZ 斯威士兰,TC 特克斯和凯科斯群岛,TD 乍得,TF 法属南部领地,TG 多哥,TJ 塔吉克斯坦,TK 托克劳,TL 东帝汶,TM 土库曼斯坦,TN 突尼斯,TO 汤加,TT 特立尼达和多巴哥,TV 图瓦卢,TZ 坦桑尼亚,UG 乌干达,UM 美属太平洋岛屿,UY 乌拉圭,UZ 乌兹别克斯坦,VA 梵蒂冈,VC 圣文森特和格林纳丁斯,VE 委内瑞拉,VG 英属维尔京群岛,VI 美属维尔京群岛,VU 瓦努阿图,WF 瓦利斯和富图纳,WS 萨摩亚,YE 也门,YT 马约特,ZM 赞比亚,ZW 津巴布韦";
+  const COUNTRY_VALUES = [];
+  const COUNTRY_NAMES = {};
+  for (const pair of (COUNTRY_HEAD + "," + COUNTRY_REST).split(",")) {
+    const sp = pair.indexOf(" ");
+    const code = pair.slice(0, sp);
+    COUNTRY_VALUES.push(code);
+    COUNTRY_NAMES[code] = pair.slice(sp + 1);
+  }
+  const REGION_VALUES = [
+    "北京",
+    "广东",
+    "浙江",
+    "江苏",
+    "上海",
+    "山东",
+    "河南",
+    "湖北",
+    "福建",
+    "四川",
+    "河北",
+    "安徽",
+    "辽宁",
+    "陕西",
+    "湖南",
+    "重庆",
+    "江西",
+    "云南",
+    "天津",
+    "广西",
+    "山西",
+    "吉林",
+    "黑龙江",
+    "贵州",
+    "甘肃",
+    "内蒙古",
+    "新疆",
+    "海南",
+    "宁夏",
+    "青海",
+    "西藏",
+    "台湾",
+    "香港",
+    "澳门"
+  ];
   const EDITOR_FIELDS = [
     "after",
     "app",
@@ -270,7 +317,14 @@
     if (AC_BOOLEAN_FIELDS.has(f)) return ["true", "false"];
     if (f === "protocol") return Array.from(PROTO_SET).sort();
     if (f === "after" || f === "before") return ["YESTERDAY", "LastMonth", fmtDate(/* @__PURE__ */ new Date()), monthAgoOf(/* @__PURE__ */ new Date())];
+    if (f === "category") return CATEGORY_VALUES.slice();
+    if (f === "country") return COUNTRY_VALUES.slice();
+    if (f === "region") return REGION_VALUES.slice();
     return [];
+  }
+  function valueLabel(field, value) {
+    if (String(field || "").toLowerCase() !== "country") return "";
+    return COUNTRY_NAMES[String(value || "").toUpperCase()] || "";
   }
   function textCompleteContext(text, caret) {
     const t = String(text || "");
@@ -429,7 +483,11 @@
   }
   function acRenderDd() {
     const el = ac.el, d = ac.dd;
-    d.innerHTML = '<div class="ac-hint">TAB 补全 · ↑↓ 切换</div>' + ac.cands.map((c, i) => `<div class="ac-it${i === ac.idx ? " on" : ""}" data-i="${i}">${esc(c)}</div>`).join("");
+    const lab = (c) => {
+      const s = valueLabel(ac.ctx && ac.ctx.field, String(c).replace(/"$/, ""));
+      return s ? `<i class="ac-lab">${esc(s)}</i>` : "";
+    };
+    d.innerHTML = '<div class="ac-hint">TAB 补全 · ↑↓ 切换</div>' + ac.cands.map((c, i) => `<div class="ac-it${i === ac.idx ? " on" : ""}" data-i="${i}">${esc(c)}${lab(c)}</div>`).join("");
     const host = acHost(), hr = host.getBoundingClientRect(), r = el.getBoundingClientRect();
     d.style.display = "block";
     const below = hr.bottom - r.bottom - 6;
@@ -642,6 +700,8 @@
     // 行拖动手柄
     ok: ["duihao", "✅"],
     warn: ["jinggao", "⚠️"],
+    conflict: ["jishuwenti-", "⚠️"],
+    // 语义冲突徽标（语句矛盾提示）
     err: ["cuo", "❌"],
     check: ["duihao2", "☑"],
     rubber: ["drap-01", "⊞"]
@@ -1713,6 +1773,32 @@
     if (Array.isArray(saved)) folderFolded = new Set(saved.map(String));
   } catch (e) {
   }
+  const LIB_SORT_KEY = "fofa-lib-sort";
+  let libSort = { key: null, dir: 1 };
+  try {
+    const s = JSON.parse(localStorage.getItem(LIB_SORT_KEY) || "null");
+    if (s && typeof s.key === "string" && (s.dir === 1 || s.dir === -1)) libSort = s;
+  } catch (e) {
+  }
+  function libSortCompare(key, dir) {
+    const numeric = key === "ip";
+    return (a, b) => {
+      const va = String(a[key] == null ? "" : a[key]).trim();
+      const vb = String(b[key] == null ? "" : b[key]).trim();
+      if (!va && !vb) return 0;
+      if (!va) return 1;
+      if (!vb) return -1;
+      let c;
+      if (numeric) {
+        const na = parseFloat(va.replace(/[^\d.]/g, "")) || 0;
+        const nb = parseFloat(vb.replace(/[^\d.]/g, "")) || 0;
+        c = na - nb || va.localeCompare(vb, "zh");
+      } else {
+        c = va.localeCompare(vb, "zh");
+      }
+      return c * dir;
+    };
+  }
   function libFiltered(filter, folderView) {
     const kw = String(filter || "").trim().toLowerCase();
     const hit = (it) => inFolderView(it, folderView) && (!kw || LIB_FIELDS.some((f) => String(it[f.key] || "").toLowerCase().includes(kw)));
@@ -1757,12 +1843,14 @@
       fbar.innerHTML = chip("", `全部 (${arr.length})`, view === "") + chip("*", `未归档 (${unfiled})`, view === "*") + [...folders.entries()].sort((a, b) => a[0].localeCompare(b[0], "zh")).map(([f, n]) => chip(f, `${ic("folder")} ${esc(f)} (${n})`, view === f)).join("");
       fbar.style.display = folders.size || view === "*" ? "" : "none";
     }
-    const sorted = libFiltered(pane.dataset.filter, view);
+    const sorted0 = libFiltered(pane.dataset.filter, view);
+    const sortOn = !!libSort.key && LIB_FIELDS.some((f) => f.key === libSort.key);
+    const sorted = sortOn ? sorted0.slice().sort(libSortCompare(libSort.key, libSort.dir)) : sorted0;
     const cols = LIB_FIELDS.filter((f) => f.key !== "folder");
-    const groups = view === "" ? groupList(sorted, (it) => it.folder) : [{ group: "", items: sorted }];
-    const showHeads = view === "" && (groups.length > 1 || groups.some((g) => g.group));
+    const groups = view === "" && !sortOn ? groupList(sorted, (it) => it.folder) : [{ group: "", items: sorted }];
+    const showHeads = view === "" && !sortOn && (groups.length > 1 || groups.some((g) => g.group));
     const selecting = pane.dataset.selecting === "1";
-    const lead = selecting ? (it) => `<td class="fx-l-sel"><input type="checkbox" title="选中以批量移动"></td>` : () => `<td class="fx-rowdrag" draggable="true" title="拖动调整顺序（同文件夹、同置顶状态内）">${ic("drag")}</td>`;
+    const lead = selecting ? (it) => `<td class="fx-l-sel"><input type="checkbox" title="选中以批量移动"></td>` : sortOn ? () => `<td class="fx-rowdrag" style="cursor:default" title="排序展示中暂不能拖动调序；再点两下表头取消排序后可调">${ic("drag")}</td>` : () => `<td class="fx-rowdrag" draggable="true" title="拖动调整顺序（同文件夹、同置顶状态内）">${ic("drag")}</td>`;
     const rowOf = (it) => `<tr data-id="${it.id}"${it.pin ? ' class="fx-l-userpin"' : ""}>${lead()}${cols.map(
     (f) => `<td${f.mono ? ' class="fx-l-mono"' : ""} data-f="${f.key}" contenteditable="true" spellcheck="false">${esc(it[f.key] || "")}</td>`
   ).join("")}<td class="fx-l-ops"><b class="fx-l-filebtn" title="归档到文件夹：输入名字归档/移动，清空则移出文件夹">${ic("folder")}</b><b class="fx-l-pinbtn${it.pin ? " on" : ""}" title="${it.pin ? "取消置顶" : "置顶"}">${ic("pin")}</b><b class="fx-l-toedit" title="把此语句发送到查询编辑器继续编辑（编辑器将脱离页面语句跟随）">${ic("edit")}</b><b class="fx-l-search" title="用此语句搜索（YESTERDAY/LastMonth 自动替换为日期）">${ic("search")}</b><b class="fx-l-cal" title="把 after 日期替换为一月前再搜索">${ic("time")}</b><b class="fx-l-dedup" title="语句去重瘦身：同字段只保留最后一条定位条件、丢弃中间排除与冗余分类；可撤销">${ic("dedup")}</b>${libRowUndo.has(String(it.id)) ? `<b class="fx-l-undorow" title="撤销本行去重，恢复原语句（会覆盖其后对此语句的修改）">${ic("undo")}</b>` : ""}<b class="fx-l-del" title="删除此条">${ic("del")}</b></td></tr>`;
@@ -1774,7 +1862,10 @@
       rows += g.items.map(rowOf).join("");
     }
     pane.querySelector(".fx-l-tablewrap").innerHTML = `<table class="fx-l-table">
-      <thead><tr><th style="width:26px"></th>${cols.map((f) => `<th style="width:${f.w}">${f.label}</th>`).join("")}<th>操作</th></tr></thead>
+      <thead><tr><th style="width:26px"></th>${cols.map((f) => {
+    const on = sortOn && libSort.key === f.key;
+    return `<th style="width:${f.w}" data-sort="${f.key}" title="按「${f.label}」${f.key === "ip" ? "数值" : "内容"}排序：升序 → 降序 → 恢复默认">${f.label}${on ? libSort.dir === 1 ? " ▲" : " ▼" : ""}</th>`;
+  }).join("")}<th>操作</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="${cols.length + 2}" class="fx-l-empty">${kw ? `没有匹配的条目：换个关键词，或清空搜索框显示全部 ${arr.length} 条` : view ? `此视图暂无条目：点「${ic("add")} 新建」新建（会归入当前文件夹），或在其他视图用行内 ${ic("folder")} 归档进来` : `暂无收藏条目：点「${ic("add")} 新建」即可收藏当前语句（结果页自动填写），或手动添加`}</td></tr>`}</tbody>
     </table>`;
     const cnt = pane.querySelector(".fx-l-count");
@@ -1836,6 +1927,19 @@
       }
     );
     pane.addEventListener("click", (e) => {
+      const th = e.target.closest && e.target.closest("th[data-sort]");
+      if (th) {
+        const key = th.dataset.sort;
+        if (libSort.key !== key) libSort = { key, dir: 1 };
+        else if (libSort.dir === 1) libSort = { key, dir: -1 };
+        else libSort = { key: null, dir: 1 };
+        try {
+          localStorage.setItem(LIB_SORT_KEY, JSON.stringify(libSort));
+        } catch (err) {
+        }
+        renderLib(pane);
+        return;
+      }
       const ghead = e.target.closest && e.target.closest("tr.fx-l-ghead");
       if (ghead) {
         const name = ghead.dataset.fog || "";
@@ -2039,6 +2143,116 @@
     saveLib(arr);
     renderLib(pane);
     importToast(changed ? `${ic("ok")} ${label}完成：<b>${changed}</b> 条语句被修改，失误可点「${ic("undo")} 撤销」` : `${label}：全库没有可修改的内容`);
+  }
+  const SINGLE_FIELDS = /* @__PURE__ */ new Set([
+    "after",
+    "asn",
+    "base_protocol",
+    "before",
+    "cert.is_equal",
+    "cert.is_expired",
+    "cert.is_match",
+    "cert.is_valid",
+    "city",
+    "country",
+    "icon_hash",
+    "ip",
+    "is_cloud",
+    "is_cloude",
+    "is_domain",
+    "is_fraud",
+    "is_honeypot",
+    "is_ipv6",
+    "org",
+    "port",
+    "protocol",
+    "region",
+    "status_code",
+    "type"
+  ]);
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  function detectConflicts(q) {
+    const out = [];
+    const push = (type, msg) => {
+      if (!out.some((x) => x.type === type && x.msg === msg)) out.push({ type, msg });
+    };
+    const groups = [];
+    const visit = (s) => {
+      const peeled = stripWrapParens(String(s));
+      const sub = splitTop(peeled);
+      if (sub.length > 1) {
+        for (const x of sub) visit(x);
+        return;
+      }
+      const members = [];
+      for (const a of splitOrTop(peeled)) {
+        const c = parseCondOne(a);
+        if (c && c.field) members.push({ f: c.field.toLowerCase(), op: c.op, v: String(c.value) });
+      }
+      if (members.length) groups.push(members);
+    };
+    for (const seg of splitTop(balanceParens(String(q || "").trim()))) visit(seg);
+    for (const members of groups) {
+      if (members.length < 2) continue;
+      const fields = [...new Set(members.map((m) => m.f))];
+      if (fields.length > 1) push("B3", `或组混用多个字段（${fields.join(" / ")}}）：之后对组内成员做排除/取反的语义会反直觉`);
+      else if (members.some((m) => m.op === "!=") && members.some((m) => m.op !== "!="))
+        push("B4", `${fields[0]} 或组内正负条件混用（多半是就地取反的产物，组约束可能形同虚设）`);
+      const seen = /* @__PURE__ */ new Map();
+      for (const m of members) {
+        const e = seen.get(m.f + m.v.toLowerCase()) || { f: m.f, v: m.v, ops: /* @__PURE__ */ new Set(), n: 0 };
+        e.ops.add(m.op);
+        e.n++;
+        seen.set(m.f + m.v.toLowerCase(), e);
+      }
+      for (const e of seen.values()) {
+        if (e.ops.size > 1) push("B2", `${e.f}="${e.v}" 以 ${[...e.ops].join(" / ")} 两种写法并存（等价冗余）`);
+        else if (e.n > 1) push("B1", `或组内重复成员 ${e.f}="${e.v}"`);
+      }
+    }
+    const byField = /* @__PURE__ */ new Map();
+    const F = (f) => {
+      if (!byField.has(f)) byField.set(f, { singles: [], orSets: [] });
+      return byField.get(f);
+    };
+    for (const members of groups) {
+      if (members.length === 1) {
+        F(members[0].f).singles.push({ v: members[0].v.toLowerCase(), op: members[0].op });
+      } else if (new Set(members.map((m) => m.f)).size === 1 && members.every((m) => m.op !== "!=")) {
+        F(members[0].f).orSets.push(new Set(members.map((m) => m.v.toLowerCase())));
+      }
+    }
+    for (const [f, c] of byField) {
+      const pos = c.singles.filter((s) => s.op !== "!=");
+      const neg = c.singles.filter((s) => s.op === "!=").map((s) => s.v);
+      const opsByVal = /* @__PURE__ */ new Map();
+      for (const s of pos) {
+        if (!opsByVal.has(s.v)) opsByVal.set(s.v, /* @__PURE__ */ new Set());
+        opsByVal.get(s.v).add(s.op);
+      }
+      for (const [v, o] of opsByVal) if (o.size > 1) push("B2", `${f}="${v}" 以 ${[...o].join(" / ")} 两种写法并存（等价冗余）`);
+      if (!SINGLE_FIELDS.has(f)) {
+        for (const n of neg) if (opsByVal.has(n)) push("A1", `${f} 的正条件与排除条件互斥，结果恒空`);
+        continue;
+      }
+      let inter = null;
+      for (const v of opsByVal.keys()) inter = inter === null ? /* @__PURE__ */ new Set([v]) : inter.has(v) ? inter : /* @__PURE__ */ new Set();
+      for (const set of c.orSets) inter = inter === null ? set : new Set([...inter].filter((v) => set.has(v)));
+      if (inter === null) continue;
+      if (!inter.size) {
+        push("A2", `${f} 的多个取值互相矛盾（单值字段只能取一个值），结果恒空`);
+        continue;
+      }
+      for (const n of neg) inter.delete(n);
+      if (!inter.size) push("A1", `${f} 的正条件与排除条件互斥，结果恒空`);
+    }
+    const af = byField.get("after"), bf = byField.get("before");
+    if (af && bf) {
+      const a = af.singles.find((s) => s.op !== "!=" && DATE_RE.test(s.v));
+      const b = bf.singles.find((s) => s.op !== "!=" && DATE_RE.test(s.v));
+      if (a && b && a.v >= b.v) push("A3", `after="${a.v}" 不早于 before="${b.v}"，时间区间为空`);
+    }
+    return out;
   }
   function hideStagePanel() {
     const p = document.getElementById("fofa-toolbox-stage-panel");
@@ -2285,7 +2499,8 @@ font:12px/1.4 inherit;background:var(--fx-layer);color:var(--fx-text);white-spac
 #fofa-toolbox-menu .fx-btns button:hover{background:var(--fx-hover)}
 #fofa-toolbox-menu .fx-primary{flex:1;background:var(--fx-accent);border-color:var(--fx-accent);color:var(--fx-accent-ink);font-weight:600}
 #fofa-toolbox-menu .fx-primary:hover{background:var(--fx-accent-hover);border-color:var(--fx-accent-hover)}
-#fofa-toolbox-menu .fx-inc,#fofa-toolbox-menu .fx-or,#fofa-toolbox-menu .fx-eedit-ex,#fofa-toolbox-menu .fx-eedit-in{flex:1}
+#fofa-toolbox-menu .fx-btns{flex-wrap:wrap}
+#fofa-toolbox-menu .fx-inc,#fofa-toolbox-menu .fx-or,#fofa-toolbox-menu .fx-only,#fofa-toolbox-menu .fx-eedit-ex,#fofa-toolbox-menu .fx-eedit-in{flex:1;min-width:72px}
 #fofa-toolbox-menu .fx-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--fx-subtle);font-size:10px;margin-top:6px}
 #fofa-toolbox-menu .fx-curwin{display:flex;align-items:center;gap:3px;cursor:pointer;user-select:none}
 #fofa-toolbox-menu .fx-curwin input{margin:0;accent-color:var(--fx-accent)}
@@ -2316,6 +2531,8 @@ pointer-events:none}
 border:1px solid var(--fx-border);border-radius:16px;padding:4px 12px;cursor:pointer;user-select:none;
 font:12px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 #fofa-toolbox-btn:hover{color:var(--fx-accent);border-color:var(--fx-accent)}
+#fofa-toolbox-btn.fx-conflict{background:#fadb14;color:#111;border-color:#b78900}
+#fofa-toolbox-btn.fx-conflict:hover{color:#000;border-color:#111}
 #fofa-toolbox-box{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;width:1080px;
 height:520px;max-width:94vw;max-height:84vh;display:flex;flex-direction:column;background:var(--fx-surface);color:var(--fx-text);border:1px solid var(--fx-border);
 border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.22);overflow:hidden;
@@ -2410,6 +2627,9 @@ padding:3px 6px;font:12px/1.4 Consolas,Menlo,monospace;color:var(--fx-text);back
 #fofa-toolbox-box .fx-e-or{color:var(--fx-accent-strong);font-size:11px;padding:0 2px}
 #fofa-toolbox-box .fx-e-tag{color:var(--fx-subtle);font-size:10px;white-space:nowrap}
 #fofa-toolbox-box .fx-e-adds{display:flex;gap:6px;padding:6px 12px 0}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-conflict{display:flex;align-items:center;gap:4px;margin-left:10px;
+color:#b45309;font-size:12px;cursor:help;user-select:none}
+:root[data-fofa-toolbox-theme="dark"] #fofa-toolbox-box .fx-e-conflict{color:#fadb14}
 #fofa-toolbox-box .fx-e-qtext{margin:8px 12px 0;width:calc(100% - 24px);box-sizing:border-box;display:block;
 min-height:52px;max-height:160px;resize:vertical;background:var(--fx-layer);border:1px solid var(--fx-border);border-radius:6px;
 color:var(--fx-muted);padding:6px 8px;font:11px/1.5 Consolas,Menlo,monospace;word-break:break-all;outline:none}
@@ -2470,10 +2690,15 @@ text-align:center;padding:1px 0 3px;border-bottom:1px solid var(--fx-line);margi
 #fofa-ac-dd .ac-it{padding:2px 10px;border-radius:4px;cursor:pointer;white-space:nowrap}
 #fofa-ac-dd .ac-it:hover{background:var(--fx-layer)}
 #fofa-ac-dd .ac-it.on{background:var(--fx-accent);color:var(--fx-accent-ink)}
+#fofa-ac-dd .ac-lab{font-style:normal;color:var(--fx-subtle);margin-left:8px;font-size:11px;
+font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+#fofa-ac-dd .ac-it.on .ac-lab{color:var(--fx-accent-ink);opacity:.75}
 #fofa-toolbox-box .fx-l-ghead td,#fofa-preset-mgr .fx-l-ghead td{background:var(--fx-layer);color:var(--fx-muted);font-weight:600;
 padding:4px 8px;border-bottom:1px solid var(--fx-line)}
 #fofa-toolbox-box tr.fx-l-ghead{cursor:pointer}
 #fofa-toolbox-box tr.fx-l-ghead:hover td{color:var(--fx-accent)}
+#fofa-toolbox-box .fx-l-table th[data-sort]{cursor:pointer;user-select:none}
+#fofa-toolbox-box .fx-l-table th[data-sort]:hover{color:var(--fx-accent)}
 #fofa-toolbox-box .fx-l-ghead td span,#fofa-preset-mgr .fx-l-ghead td span{color:var(--fx-subtle);font-weight:400;margin-left:6px}
 #fofa-toolbox-box .fx-e-group.fx-e-hl{border-color:var(--fx-accent);box-shadow:0 0 0 1.5px color-mix(in srgb, var(--fx-accent) 40%, transparent)}
 #fofa-toolbox-box .fx-l-folders,#fofa-toolbox-box .fx-k-folders{display:flex;gap:6px;padding:8px 12px 0;flex-wrap:wrap}
@@ -2783,6 +3008,16 @@ ${ICON_CSS}`;
       else openToolbox();
     });
     document.documentElement.appendChild(b);
+    updateConflictFlag();
+  }
+  function updateConflictFlag() {
+    const b = document.getElementById("fofa-toolbox-btn");
+    if (!b) return;
+    const list = detectConflicts(currentQuery());
+    const on = list.length > 0;
+    b.classList.toggle("fx-conflict", on);
+    b.innerHTML = ic(on ? "conflict" : "toolbox") + " 工具箱";
+    b.title = on ? "当前搜索语句可能存在语义冲突（可在查询编辑器中调整）：\n" + list.map((x) => x.msg).join("\n") : "打开工具箱（Ctrl+Shift+F）：指纹库 / 查询编辑器";
   }
   function initToolboxDrag() {
     document.addEventListener("mousemove", (e) => {
@@ -2825,6 +3060,7 @@ ${ICON_CSS}`;
     setInterval(() => {
       injectStyle();
       ensureToolboxBtn();
+      updateConflictFlag();
     }, 2e3);
     ensureToolboxBtn();
     setInterval(() => {
@@ -2988,6 +3224,7 @@ ${ICON_CSS}`;
       <button class="fx-primary" title="将该条件取反后追加到当前语句，并在新标签页打开">${ic("exclude")} 排除并打开</button>
       <button class="fx-inc" title="将该条件以 且(&amp;&amp;) 追加到当前语句，并在新标签页打开">${ic("include")} 且包含</button>
       <button class="fx-or" title="将该条件以 或(||) 并入当前语句：优先并入语句里同字段的或组（括号内，与其他同类条件并列），没有可并的或组时把当前语句整体括起来再或">${ic("includeOr")} 或包含</button>
+      <button class="fx-only" title="丢弃当前语句，只用这一个条件搜索（遵循「在本页打开」设置）">${ic("search")} 仅搜索</button>
     </div>
     <div class="fx-btns">
       <button class="fx-eedit-ex" title="把该条件取反后作为字段卡并入查询编辑器（同字段自动集中一卡、去重；工具箱没开会自动打开），不新开标签">${ic("exclude")}${ic("edit")} 排除到编辑器</button>
@@ -3013,6 +3250,7 @@ ${ICON_CSS}`;
     });
     const getCond = () => input.value.replace(/\s+/g, " ").trim();
     const compose = (cond, mode) => {
+      if (mode === "only") return cond;
       if (!cand.cur) return cond;
       if (mode === "exclude" && cand.replace && !edited) return cand.cur.replace(cand.replace, cond);
       if (mode === "or") return orCompose(cand.cur, cond);
@@ -3031,14 +3269,15 @@ ${ICON_CSS}`;
       }
       const final = mode === "exclude" ? ensureNeg(cond) : !edited && cand.include ? cand.include : ensurePos(cond);
       const q = compose(final, mode);
-      const label = mode === "exclude" ? "排除" : mode === "or" ? "或包含" : "且包含";
+      const label = mode === "exclude" ? "排除" : mode === "or" ? "或包含" : mode === "only" ? "仅搜索" : "且包含";
       console.info(`[FOFA工具箱] v${VER} ${label} -> ${q}`);
-      openTab(q);
+      openTab(mode === "only" ? resolveQuery(q, false) : q);
       hideMenu();
     };
     menu.querySelector(".fx-primary").addEventListener("click", () => doOpen("exclude"));
     menu.querySelector(".fx-inc").addEventListener("click", () => doOpen("include"));
     menu.querySelector(".fx-or").addEventListener("click", () => doOpen("or"));
+    menu.querySelector(".fx-only").addEventListener("click", () => doOpen("only"));
     const doEdit = (mode) => {
       const cond = getCond();
       if (!cond) {
@@ -3425,8 +3664,9 @@ ${ICON_CSS}`;
     <div class="fx-e-adds">
       <button class="fx-e-andb" title="新增一张字段卡">${ic("add")} 字段卡</button>
       <button class="fx-e-orb" title="在焦点卡追加一个值，继承运算符">${ic("plus")} 值</button>
+      <span class="fx-e-conflict" style="display:none">${ic("conflict")} 部分语句语义可能存在冲突</span>
     </div>
-    <textarea class="fx-e-qtext" spellcheck="false" title="预设搜索串（可直接编辑）：改动实时解析成上方字段卡；卡片侧的改动也实时回写到这里。括号不配对会自动补全；支持 TAB 补齐（字段/运算符/布尔·协议·日期值）" placeholder="预设搜索串（可直接编辑，与上方卡片实时互通）"></textarea>
+    <textarea class="fx-e-qtext" spellcheck="false" title="预设搜索串（可直接编辑）：改动实时解析成上方字段卡；卡片侧的改动也实时回写到这里。括号不配对会自动补全；支持 TAB 补齐（字段/运算符/布尔·协议·日期·分类·国家·地区值）" placeholder="预设搜索串（可直接编辑，与上方卡片实时互通）"></textarea>
     <div class="fx-e-pactions">
       <button class="fx-e-psave2" title="把当前内容写回该预设的搜索串">${ic("save")} 保存到预设</button>
       <button class="fx-e-ccollapse" title="收起编辑（未保存的改动会丢弃）">收起</button>
@@ -3451,6 +3691,7 @@ ${ICON_CSS}`;
     <div class="fx-e-adds">
       <button class="fx-e-andb" title="新增一张字段卡（Alt+A）">${ic("add")} 字段卡 Alt+A</button>
       <button class="fx-e-orb" title="在焦点卡追加一个值，继承运算符（Alt+O）">${ic("plus")} 值 Alt+O</button>
+      <span class="fx-e-conflict" style="display:none">${ic("conflict")} 部分语句语义可能存在冲突</span>
     </div>
     <textarea class="fx-e-qtext" spellcheck="false" title="查询语句（可直接编辑）：改动实时解析成上方字段卡；卡片侧的改动也会实时回写到这里。括号不配对会自动补全。单击语句中的条件可定位上方对应卡片" placeholder="查询语句（可直接编辑，与上方卡片实时互通）——回车搜索，Shift+回车换行"></textarea>
     <div class="fx-e-actions">
@@ -3497,7 +3738,7 @@ ${ICON_CSS}`;
             <option value="=="${r.op === "==" ? " selected" : ""}>精确 ==</option>
             <option value="!="${r.op === "!=" ? " selected" : ""}>排除 !=</option>
           </select>
-          <input class="val" data-ci="${ci}" data-ri="${ri}" data-f="value" value="${esc(r.value)}" spellcheck="false" placeholder="值" title="值；布尔/协议/日期字段输入时 TAB 补齐">
+          <input class="val" data-ci="${ci}" data-ri="${ri}" data-f="value" value="${esc(r.value)}" spellcheck="false" placeholder="值" title="值；布尔/协议/日期/分类/国家/地区字段输入时 TAB 补齐">
           <b class="fx-e-rdel" data-ci="${ci}" data-ri="${ri}" title="删除此值">${ic("close")}</b>
         </div>`;
         });
@@ -3518,6 +3759,12 @@ ${ICON_CSS}`;
       if (sb) {
         sb.disabled = !q;
         sb.style.opacity = q ? "" : ".5";
+      }
+      const cw = pane.querySelector(".fx-e-conflict");
+      if (cw) {
+        const list = detectConflicts(q);
+        cw.style.display = list.length ? "" : "none";
+        cw.title = list.length ? "检测到以下疑似冲突：\n" + list.map((x) => x.msg).join("\n") : "";
       }
     }
     function refresh(fromText) {
