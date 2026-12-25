@@ -1,6 +1,7 @@
 // 从 fofa-toolbox.user.js 中抠出纯函数做单元测试
 const fs = require('fs');
-const src = fs.readFileSync('E:/plugins/fofa-toolbox/fofa-toolbox.user.js', 'utf8');
+const path = require('path');
+const src = fs.readFileSync(path.join(__dirname, 'fofa-toolbox.user.js'), 'utf8');
 
 function grabFn(name) {
   const start = src.indexOf('function ' + name + '(');
@@ -306,6 +307,17 @@ eq('或包含-裸词走整句括起', orCompose('title="x"', '"busybox"'), '(tit
 eq('或包含-空语句直接返回条件', orCompose('', 'country="PK"'), 'country="PK"');
 eq('或包含-不可解析条件整句括起', orCompose('title="x"', '(a && b)'), '(title="x") || (a && b)');
 
+// ===== 右键识别：结果详情面板选区按当前标签页定字段（DOM 定位在浏览器里，这里测标签->字段映射） =====
+const META_SRC = /const META_TAB_FIELDS = (\{[^;]*\});/.exec(src)[1];
+const metaTabField = eval('(function(){const META_TAB_FIELDS = ' + META_SRC + ';\n' + grabFn('metaTabField') + '\nreturn metaTabField;})()');
+eq('标签页-Banner', metaTabField('Banner'), 'banner');
+eq('标签页-Header', metaTabField('Header'), 'header');
+eq('标签页-CName', metaTabField('CName'), 'cname');
+eq('标签页-Products仍为product', metaTabField('Products'), 'product');
+eq('标签页-未知标签不给字段', metaTabField('Other'), null);
+eq('标签页-空白不给字段', metaTabField('  '), null);
+eq('banner条件取反', negate('banner="Server: Yeastar PSE"'), 'banner!="Server: Yeastar PSE"');
+
 // ===== TAB 补齐：上下文识别与候选（纯函数） =====
 // 注：vite/esbuild 构建的产物会给 new Set(...) 前加上 /* @__PURE__ */ 树摇注释，正则需容忍
 const EF_SRC = /const EDITOR_FIELDS = (\[[\s\S]*?\]);/.exec(src)[1];
@@ -417,6 +429,28 @@ eq('预设并入-拼接不同另起卡', JSON.stringify(mergeCards(
   [{ field: 'country', join: '||', rows: [{ op: '=', value: 'PK' }] }],
   parseQueryToCards('country="CN"')).map((c) => c.field + ':' + c.join)),
   JSON.stringify(['country:||', 'country:&&']));
+
+// ===== 快捷栏：通用预设开/关判定（presetCardsOn / removePresetCards） =====
+const presetCardsOn = eval('(function(){' + grabFn('presetRowEq') + '\n' + grabFn('presetCardMatch') + '\n' + grabFn('presetCardsOn') + '\nreturn presetCardsOn;})()');
+const removePresetCards = eval('(function(){' + grabFn('presetRowEq') + '\n' + grabFn('presetCardMatch') + '\n' + grabFn('removePresetCards') + '\nreturn removePresetCards;})()');
+eq('快捷栏-单卡命中为开', presetCardsOn(parseQueryToCards('title="x" && is_cloud="false"'), parseQueryToCards('is_cloud="false"')), true);
+eq('快捷栏-未插入为关', presetCardsOn(parseQueryToCards('title="x"'), parseQueryToCards('is_cloud="false"')), false);
+eq('快捷栏-同join缺值为关', presetCardsOn(parseQueryToCards('country="PK" || country="US"'), parseQueryToCards('country="PK" || country="IN"')), false);
+eq('快捷栏-或组整组命中为开', presetCardsOn(parseQueryToCards('title="x" && (country="PK" || country="IN")'), parseQueryToCards('country="PK" || country="IN"')), true);
+eq('快捷栏-join不同不算命中', presetCardsOn(parseQueryToCards('country="PK" || country="IN"'), parseQueryToCards('country="PK" && country="IN"')), false);
+eq('快捷栏-值首尾空白差异仍命中', presetCardsOn([{ field: 'is_cloud', join: '&&', rows: [{ op: '=', value: 'false' }] }], [{ field: 'is_cloud', join: '&&', rows: [{ op: '=', value: ' false ' }] }]), true);
+eq('快捷栏-字段大小写不敏感', presetCardsOn(parseQueryToCards('Is_Cloud="false"'), parseQueryToCards('is_cloud="false"')), true);
+eq('快捷栏-预设仅原样片段永为关', presetCardsOn(parseQueryToCards('(app="A" || title="x") && port="80"'), parseQueryToCards('(app="A" || title="x")')), false);
+eq('快捷栏-多卡需全部命中', presetCardsOn(parseQueryToCards('is_cloud="false" && title="x"'), parseQueryToCards('is_cloud="false" && port="80"')), false);
+eq('快捷栏-移除命中行保留额外行', cardsToQuery(removePresetCards(parseQueryToCards('country="PK" && country="IN" && title="x"'), parseQueryToCards('country="IN"'))), 'country="PK" && title="x"');
+eq('快捷栏-整卡移除', cardsToQuery(removePresetCards(parseQueryToCards('is_cloud="false" && title="x"'), parseQueryToCards('is_cloud="false"'))), 'title="x"');
+eq('快捷栏-未命中原样保留', cardsToQuery(removePresetCards(parseQueryToCards('(app="A" || title="x") && port="80"'), parseQueryToCards('port="443"'))), '(app="A" || title="x") && port="80"');
+
+// ===== 快捷栏：导入合并保留 quick/icon/dyn 字段（dyn 仅接受合法值） =====
+const mpq = mergePresets([{ name: 'q', content: 'a="1"', quick: 1, icon: 'time', dyn: 'month' }, { name: 'r', content: 'b="2"', dyn: 'hack' }], []);
+eq('快捷栏-导入保留字段', [mpq.list[0].quick, mpq.list[0].icon, mpq.list[0].dyn], [1, 'time', 'month']);
+eq('快捷栏-导入非法dyn丢弃', mpq.list[1].dyn, void 0);
+eq('快捷栏-导入无quick默认不在栏', mpq.list[1].quick, void 0);
 
 // ===== 知识库：记录归一化 =====
 const kbNormEntry = eval('(0,' + grabFn('kbNormEntry').replace('function kbNormEntry', 'function') + ')');

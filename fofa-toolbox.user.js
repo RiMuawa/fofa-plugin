@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FOFA 工具箱
 // @namespace    fofa.toolbox
-// @version      4.7.1
+// @version      4.8.0
 // @description  FOFA 工具箱：FOFA风格深色/浅色模式一键切换；右键任意元素（组件/favicon/国旗/世界地图/相关Icon/各排名条目…）排除或包含该条件并在新标签打开；Alt+拖拽框选批量排除；Alt+Q 工具箱=指纹收藏库（表格编辑、JSON/CSV 导出导入）+ 查询编辑器（结构化拆分当前语句、Alt+A/O 快捷且/或、一键一月内/排除云服务并搜索）+ 知识库（厂商贴牌关系、Server/Title、可粘贴产品截图）。Shift+右键 = 原生菜单
 // @match        *://fofa.info/*
 // @match        *://*.fofa.info/*
@@ -18,7 +18,7 @@
   'use strict';
 
   const MAX_TEXT_LEN = 60;
-  const VER = "4.7.1";
+  const VER = "4.8.0";
   const COUNTRY_ZH = {
     "中国": "CN",
     "美国": "US",
@@ -1079,6 +1079,33 @@
       if (tgt) {
         for (const r of pc.rows) if (!tgt.rows.some((x) => x.op === r.op && x.value === r.value)) tgt.rows.push({ op: r.op, value: r.value });
       } else out.push(pc);
+    }
+    return out;
+  }
+  // ===== 快捷栏预设的通用开/关判定：预设的全部字段卡都命中编辑器里的卡才算“开”（原样片段不参与判定） =====
+  function presetRowEq(a, b) {
+    return a.op === b.op && String(a.value == null ? "" : a.value).trim() === String(b.value == null ? "" : b.value).trim();
+  }
+  function presetCardMatch(edCard, pCard) {
+    if (!edCard || !pCard || edCard.raw != null || pCard.raw != null) return false;
+    if (String(edCard.field).toLowerCase() !== String(pCard.field).toLowerCase() || edCard.join !== pCard.join) return false;
+    return (pCard.rows || []).every((pr) => (edCard.rows || []).some((er) => presetRowEq(er, pr)));
+  }
+  function presetCardsOn(edCards, pCards) {
+    const eff = (pCards || []).filter((c) => c.raw == null);
+    if (!eff.length) return false;
+    return eff.every((pc) => (edCards || []).some((ec) => presetCardMatch(ec, pc)));
+  }
+  function removePresetCards(edCards, pCards) {
+    const out = [];
+    for (const ec of edCards || []) {
+      const pc = (pCards || []).find((p) => presetCardMatch(ec, p));
+      if (!pc) {
+        out.push(ec);
+        continue;
+      }
+      const rows = (ec.rows || []).filter((er) => !(pc.rows || []).some((pr) => presetRowEq(er, pr)));
+      if (rows.length) out.push({ field: ec.field, join: ec.join, rows });
     }
     return out;
   }
@@ -2596,45 +2623,48 @@ cursor:pointer;font:12px/1.4 inherit;color:var(--fx-muted);white-space:nowrap}
 #fofa-toolbox-box .fx-l-tools button{border:1px solid var(--fx-border);background:var(--fx-layer);border-radius:6px;padding:4px 10px;
 cursor:pointer;font:12px/1.4 inherit;color:var(--fx-text);white-space:nowrap}
 #fofa-toolbox-box .fx-l-tools button:hover{background:var(--fx-hover)}
-#fofa-toolbox-box .fx-e-quick{display:flex;gap:6px;padding:8px 12px 0;flex-wrap:wrap}
-#fofa-toolbox-box .fx-e-quick button,#fofa-toolbox-box .fx-e-adds button,#fofa-toolbox-box .fx-e-actions button{border:1px solid var(--fx-border);
+#fofa-toolbox-box .fx-e-quick{display:flex;gap:6px;padding:8px 12px 0;flex-wrap:nowrap;align-items:center}
+#fofa-toolbox-box .fx-e-qdyn{display:flex;gap:6px;flex-wrap:nowrap;min-width:0;flex:0 1 auto;overflow-x:auto;
+scrollbar-width:thin;scrollbar-color:var(--fx-border) transparent}
+#fofa-toolbox-box .fx-e-qtools{margin-left:auto;display:flex;gap:6px;flex-wrap:nowrap;flex-shrink:0}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-quick button,:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-adds button,:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-actions button{border:1px solid var(--fx-border);
 background:var(--fx-layer);border-radius:6px;padding:4px 10px;cursor:pointer;font:12px/1.4 inherit;color:var(--fx-text);white-space:nowrap}
-#fofa-toolbox-box .fx-e-quick button:hover,#fofa-toolbox-box .fx-e-adds button:hover,#fofa-toolbox-box .fx-e-actions button:hover{background:var(--fx-hover)}
-#fofa-toolbox-box .fx-e-quick button.on{background:var(--fx-accent);border-color:var(--fx-accent);color:var(--fx-accent-ink);font-weight:600}
-#fofa-toolbox-box .fx-e-cards{flex:1;min-height:0;overflow:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
-#fofa-toolbox-box .fx-e-empty{color:var(--fx-subtle);text-align:center;padding:24px}
-#fofa-toolbox-box .fx-e-group{border:1px solid var(--fx-line);border-radius:8px;padding:5px 8px}
-#fofa-toolbox-box .fx-e-group.or{border-color:color-mix(in srgb, var(--fx-accent) 55%, transparent)}
-#fofa-toolbox-box .fx-e-chead{display:flex;align-items:center;gap:4px;margin-bottom:2px}
-#fofa-toolbox-box .fx-e-cfld{width:175px;border:1px solid var(--fx-border);border-radius:6px;padding:3px 6px;
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-quick button:hover,:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-adds button:hover,:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-actions button:hover{background:var(--fx-hover)}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-quick button.on{background:var(--fx-accent);border-color:var(--fx-accent);color:var(--fx-accent-ink);font-weight:600}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-cards{flex:1;min-height:0;overflow:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-empty{color:var(--fx-subtle);text-align:center;padding:24px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-group{border:1px solid var(--fx-line);border-radius:8px;padding:5px 8px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-group.or{border-color:color-mix(in srgb, var(--fx-accent) 55%, transparent)}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-chead{display:flex;align-items:center;gap:4px;margin-bottom:2px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-cfld{width:175px;border:1px solid var(--fx-border);border-radius:6px;padding:3px 6px;
 font:12px/1.4 Consolas,Menlo,monospace;background:var(--fx-surface);color:var(--fx-text)}
-#fofa-toolbox-box .fx-e-cjoin{border:1px solid var(--fx-border);border-radius:6px;padding:2px;font:12px/1.4 inherit;
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-cjoin{border:1px solid var(--fx-border);border-radius:6px;padding:2px;font:12px/1.4 inherit;
 background:var(--fx-surface);color:var(--fx-text)}
-#fofa-toolbox-box .fx-e-cops{margin-left:auto;display:flex;gap:6px}
-#fofa-toolbox-box .fx-e-cops b{cursor:pointer;color:var(--fx-subtle);font-weight:400}
-#fofa-toolbox-box .fx-e-cops b.fx-e-cadd:hover{color:var(--fx-accent)}
-#fofa-toolbox-box .fx-e-cops b.fx-e-cdel:hover{color:var(--fx-danger)}
-#fofa-toolbox-box .fx-e-rowand{color:var(--fx-subtle);font-size:11px;padding:0 2px}
-#fofa-toolbox-box .fx-e-row{display:flex;align-items:center;gap:4px;margin:2px 0}
-#fofa-toolbox-box .fx-e-row input,#fofa-toolbox-box .fx-e-row select{border:1px solid var(--fx-border);border-radius:6px;
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-cops{margin-left:auto;display:flex;gap:6px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-cops b{cursor:pointer;color:var(--fx-subtle);font-weight:400}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-cops b.fx-e-cadd:hover{color:var(--fx-accent)}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-cops b.fx-e-cdel:hover{color:var(--fx-danger)}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-rowand{color:var(--fx-subtle);font-size:11px;padding:0 2px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-row{display:flex;align-items:center;gap:4px;margin:2px 0}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-row input,:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-row select{border:1px solid var(--fx-border);border-radius:6px;
 padding:3px 6px;font:12px/1.4 Consolas,Menlo,monospace;color:var(--fx-text);background:var(--fx-surface);box-sizing:content-box}
-#fofa-toolbox-box .fx-e-row input.fld{width:118px}
-#fofa-toolbox-box .fx-e-row input.val{flex:1;min-width:80px}
-#fofa-toolbox-box .fx-e-row input.raw{flex:1;min-width:80px}
-#fofa-toolbox-box .fx-e-row select{padding:3px 2px}
-#fofa-toolbox-box .fx-e-row b{cursor:pointer;color:var(--fx-subtle);font-weight:400;padding:0 3px}
-#fofa-toolbox-box .fx-e-row b:hover{color:var(--fx-danger)}
-#fofa-toolbox-box .fx-e-or{color:var(--fx-accent-strong);font-size:11px;padding:0 2px}
-#fofa-toolbox-box .fx-e-tag{color:var(--fx-subtle);font-size:10px;white-space:nowrap}
-#fofa-toolbox-box .fx-e-adds{display:flex;gap:6px;padding:6px 12px 0}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-row input.fld{width:118px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-row input.val{flex:1;min-width:80px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-row input.raw{flex:1;min-width:80px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-row select{padding:3px 2px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-row b{cursor:pointer;color:var(--fx-subtle);font-weight:400;padding:0 3px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-row b:hover{color:var(--fx-danger)}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-or{color:var(--fx-accent-strong);font-size:11px;padding:0 2px}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-tag{color:var(--fx-subtle);font-size:10px;white-space:nowrap}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-adds{display:flex;gap:6px;padding:6px 12px 0}
 :is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-conflict{display:flex;align-items:center;gap:4px;margin-left:10px;
 color:#b45309;font-size:12px;cursor:help;user-select:none}
-:root[data-fofa-toolbox-theme="dark"] #fofa-toolbox-box .fx-e-conflict{color:#fadb14}
-#fofa-toolbox-box .fx-e-qtext{margin:8px 12px 0;width:calc(100% - 24px);box-sizing:border-box;display:block;
+:root[data-fofa-toolbox-theme="dark"] :is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-conflict{color:#fadb14}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-qtext{margin:8px 12px 0;width:calc(100% - 24px);box-sizing:border-box;display:block;
 min-height:52px;max-height:160px;resize:vertical;background:var(--fx-layer);border:1px solid var(--fx-border);border-radius:6px;
 color:var(--fx-muted);padding:6px 8px;font:11px/1.5 Consolas,Menlo,monospace;word-break:break-all;outline:none}
-#fofa-toolbox-box .fx-e-qtext:focus{border-color:var(--fx-accent);background:var(--fx-highlight);color:var(--fx-text)}
-#fofa-toolbox-box .fx-e-qtext::placeholder{color:var(--fx-faint)}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-qtext:focus{border-color:var(--fx-accent);background:var(--fx-highlight);color:var(--fx-text)}
+:is(#fofa-toolbox-box,#fofa-preset-mgr) .fx-e-qtext::placeholder{color:var(--fx-faint)}
 #fofa-toolbox-box .fx-e-actions{display:flex;gap:6px;padding:8px 12px}
 #fofa-toolbox-box .fx-e-actions .fx-e-search{flex:1;background:var(--fx-accent);border-color:var(--fx-accent);color:var(--fx-accent-ink);font-weight:600}
 #fofa-toolbox-box .fx-e-actions .fx-e-search:hover{background:var(--fx-accent-hover);border-color:var(--fx-accent-hover)}
@@ -2656,7 +2686,14 @@ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 #fofa-toolbox-box .fx-e-pitem .fx-e-pc:hover{color:var(--fx-accent)}
 #fofa-toolbox-box .fx-e-pitem b{cursor:pointer;color:var(--fx-subtle);font-weight:400;padding:0 4px}
 #fofa-toolbox-box .fx-e-pitem b.fx-e-pins{color:var(--fx-accent)}
+#fofa-toolbox-box .fx-e-pitem b.fx-e-pquick.on{color:var(--fx-accent-strong)}
+#fofa-toolbox-box .fx-e-pitem b.fx-e-pquick:hover{color:var(--fx-accent)}
 #fofa-toolbox-box .fx-e-pitem b.fx-e-pdel:hover{color:var(--fx-danger)}
+#fofa-toolbox-box .fx-e-phead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 4px;
+border-top:1px dashed var(--fx-line);padding-top:4px}
+#fofa-toolbox-box .fx-e-phint{color:var(--fx-subtle);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fofa-toolbox-box .fx-e-phead b{color:var(--fx-muted);cursor:pointer;font-weight:600;white-space:nowrap}
+#fofa-toolbox-box .fx-e-phead b:hover{color:var(--fx-accent)}
 #fofa-toolbox-box .fx-e-pempty{color:var(--fx-subtle);font-size:11px;padding:4px 0}
 #fofa-toolbox-box .fx-t-resize{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;z-index:5;
 background:linear-gradient(135deg,transparent 0 46%,var(--fx-faint) 46% 54%,transparent 54% 66%,var(--fx-faint) 66% 74%,transparent 74% 86%,var(--fx-faint) 86% 94%,transparent 94%)}
@@ -2722,15 +2759,12 @@ cursor:pointer;font:12px/1.4 inherit;color:var(--fx-text);white-space:nowrap}
 cursor:pointer;font:12px/1.4 inherit;color:var(--fx-text);white-space:nowrap}
 #fofa-toolbox-box .fx-l-quickbox button:hover{background:var(--fx-hover)}
 #fofa-toolbox-box .fx-l-ops b.fx-l-toedit:hover{color:var(--fx-accent)}
-#fofa-toolbox-box .fx-e-pmgr{margin-top:4px;border-top:1px dashed var(--fx-line);padding-top:4px}
-#fofa-toolbox-box .fx-e-pmgr b{color:var(--fx-muted);cursor:pointer;font-weight:600}
-#fofa-toolbox-box .fx-e-pmgr b:hover{color:var(--fx-accent)}
 #fofa-preset-mgr{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;width:860px;
 max-width:94vw;height:560px;max-height:84vh;display:flex;flex-direction:column;background:var(--fx-surface);color:var(--fx-text);
 border:1px solid var(--fx-border);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.22);overflow:hidden;
 font:12px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 #fofa-preset-mgr .fx-m-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--fx-line)}
-#fofa-preset-mgr .fx-m-title{font-weight:600;white-space:nowrap}
+#fofa-preset-mgr .fx-m-title{font-weight:600;white-space:nowrap;cursor:move;user-select:none}
 #fofa-preset-mgr .fx-m-search{flex:1;min-width:170px;border:1px solid var(--fx-border);border-radius:6px;padding:4px 8px;
 font:12px/1.4 inherit;background:var(--fx-surface);color:var(--fx-text);outline:none}
 #fofa-preset-mgr .fx-m-search:focus{border-color:var(--fx-accent)}
@@ -2750,6 +2784,10 @@ padding:6px 8px;border-bottom:1px solid var(--fx-line);white-space:nowrap}
 #fofa-preset-mgr .fx-l-table td[contenteditable]:focus{outline:1.5px solid var(--fx-accent);outline-offset:-1.5px;background:var(--fx-highlight)}
 #fofa-preset-mgr .fx-l-mono{font-family:Consolas,Menlo,monospace;font-size:11px}
 #fofa-preset-mgr .fx-l-ops b{cursor:pointer;color:var(--fx-subtle);font-weight:400;margin-right:6px}
+#fofa-preset-mgr .fx-m-qcol{text-align:center}
+#fofa-preset-mgr .fx-m-pquick{cursor:pointer;color:var(--fx-faint);font-weight:400;font-size:13px}
+#fofa-preset-mgr .fx-m-pquick.on{color:var(--fx-accent-strong)}
+#fofa-preset-mgr .fx-m-pquick:hover{color:var(--fx-accent)}
 #fofa-preset-mgr .fx-l-ops b:hover{color:var(--fx-accent)}
 #fofa-preset-mgr .fx-l-ops b.fx-m-pdel:hover{color:var(--fx-danger)}
 #fofa-preset-mgr .fx-l-ops b.fx-m-pins,#fofa-preset-mgr .fx-l-ops b.fx-m-povr{color:var(--fx-accent-strong)}
@@ -2869,6 +2907,7 @@ ${ICON_CSS}`;
   let boxUserClosed = false;
   const LIB_POS_KEY = "fofa-lib-pos";
   let libDrag = null;
+  let mgrDrag = null;
   const BOX_SIZE_KEY = "fofa-box-size";
   let boxResize = null;
   function closeToolbox(byUser) {
@@ -3031,6 +3070,12 @@ ${ICON_CSS}`;
         p2.style.maxHeight = "none";
         return;
       }
+      if (mgrDrag) {
+        const p = mgrDrag.panel;
+        p.style.left = Math.max(60 - p.offsetWidth, Math.min(e.clientX - mgrDrag.dx, innerWidth - 60)) + "px";
+        p.style.top = Math.max(0, Math.min(e.clientY - mgrDrag.dy, innerHeight - 36)) + "px";
+        return;
+      }
       if (!libDrag) return;
       const p = libDrag.panel;
       const l = Math.max(60 - p.offsetWidth, Math.min(e.clientX - libDrag.dx, innerWidth - 60));
@@ -3046,6 +3091,10 @@ ${ICON_CSS}`;
           localStorage.setItem(BOX_SIZE_KEY, JSON.stringify({ w: p2.offsetWidth, h: p2.offsetHeight }));
         } catch (e) {
         }
+      }
+      if (mgrDrag) {
+        mgrDrag = null;
+        return;
       }
       if (!libDrag) return;
       const p = libDrag.panel;
@@ -3444,6 +3493,26 @@ ${ICON_CSS}`;
     if (!sp) return null;
     return hostIpFromText(sp.textContent);
   }
+  // 结果详情面板（右侧 Header/Banner/Products/CName 标签页）各标签对应的查询字段
+  const META_TAB_FIELDS = { header: "header", banner: "banner", products: "product", cname: "cname" };
+  function metaTabField(label) {
+    return META_TAB_FIELDS[String(label || "").trim().toLowerCase()] || null;
+  }
+  // 选区落在详情面板正文（.hsxa-body-content）里时，按当前激活的标签页返回对应字段；否则 null（走原有 product 兜底）
+  function metaFieldFromSelection(sel) {
+    try {
+      if (!sel || !sel.rangeCount) return null;
+      const node = sel.getRangeAt(0).commonAncestorContainer;
+      const el = node.nodeType === 1 ? node : node.parentElement;
+      if (!el || !el.closest) return null;
+      const panel = el.closest(".hsxa-meta-data-list-main-right");
+      if (!panel || !el.closest(".hsxa-body-content")) return null;
+      const active = panel.querySelector(".hsxa-meta-tab-pane.active");
+      return metaTabField(active ? active.textContent : "");
+    } catch (e) {
+      return null;
+    }
+  }
   function findCandidate(e) {
     const t = e.target;
     if (!(t instanceof Element)) return null;
@@ -3475,8 +3544,11 @@ ${ICON_CSS}`;
     if (sidebarIcon) return { cur, cond: negate(sidebarIcon) || sidebarIcon, include: sidebarIcon };
     const hostIp = hostFromSpan(t);
     if (hostIp) return { cur, cond: negate(hostIp) || hostIp, include: hostIp };
-    const st = (window.getSelection ? String(window.getSelection()) : "").trim();
+    const sel = window.getSelection ? window.getSelection() : null;
+    const st = String(sel || "").trim();
     if (st && st.length <= 120) {
+      const metaField = metaFieldFromSelection(sel);
+      if (metaField) return { cur, cond: `${metaField}!="${st}"`, include: `${metaField}="${st}"` };
       const low = st.toLowerCase();
       const code = NAME2CODE[low];
       if (code) return { cur, cond: `country!="${code}"`, include: `country="${code}"` };
@@ -3673,18 +3745,20 @@ ${ICON_CSS}`;
     </div>`;
     return `
     <div class="fx-e-quick">
-      <button class="fx-e-qmonth" title="切换 after=一月内条件（再点一次移除，月末钳制）">${ic("time")} 一个月内</button>
-      <button class="fx-e-qcloud" title="切换 is_cloud=&quot;false&quot; 排除云服务（兼容识别 is_cloude 写法；再点一次移除）">${ic("cloud")} 排除云服务</button>
-      <button class="fx-e-reload" title="读入当前页面的查询语句（编辑器已有内容会先询问），之后恢复自动跟随页面语句">${ic("refresh")} 使用当前查询语句</button>
-      <button class="fx-e-blank" title="清空编辑器从零组装（已有内容会先询问）；此后不再自动跟随页面语句">${ic("blank")} 新建空白查询</button>
-      <button class="fx-e-savefp" title="把当前语句存入指纹库（自动填名称/产品/收录时间）">${ic("lib")} 存为指纹</button>
-      <button class="fx-e-pbtn" title="展开/收起预设快插列表">${ic("preset")} 预设</button>
+      <span class="fx-e-qdyn" title="快捷栏：在「管理预设」或下方预设列表里点 ⚡ 把预设加进来，一键切换（再点一次移除）；预设放不下时此区域可横向滚动"></span>
+      <span class="fx-e-qtools">
+        <button class="fx-e-reload" title="读入当前页面的查询语句（编辑器已有内容会先询问），之后恢复自动跟随页面语句">${ic("refresh")} 使用当前查询语句</button>
+        <button class="fx-e-blank" title="清空编辑器从零组装（已有内容会先询问）；此后不再自动跟随页面语句">${ic("blank")} 新建空白查询</button>
+        <button class="fx-e-savefp" title="把当前语句存入指纹库（自动填名称/产品/收录时间）">${ic("lib")} 存为指纹</button>
+        <button class="fx-e-pbtn" title="展开/收起预设快插列表">${ic("preset")} 预设</button>
+      </span>
     </div>
     <div class="fx-e-pbox" style="display:none">
       <div class="fx-e-prow">
         <input class="fx-e-pname" placeholder="预设名称，如：地区-中亚" spellcheck="false">
         <button class="fx-e-psave" title="保存为预设：焦点行存单条条件，焦点卡存整卡，无焦点存整条语句">${ic("save")} 存为预设</button>
       </div>
+      <div class="fx-e-phead"><span class="fx-e-phint">点条目插入编辑器，⚡ 加入顶部快捷栏</span><b class="fx-e-pmgrob" title="打开管理预设：新建、编辑、分组、排序、搜索、JSON 导入导出">${ic("presetMgr")} 管理预设…</b></div>
       <div class="fx-e-plist"></div>
     </div>
     <div class="fx-e-cards"></div>
@@ -3751,10 +3825,11 @@ ${ICON_CSS}`;
       const q = cardsToQuery(st.cards);
       if (qtext && !fromText && qtext.value !== q) qtext.value = q;
       const hasField = (name) => st.cards.some((c) => c.raw == null && c.field.toLowerCase() === name);
-      const mb = pane.querySelector(".fx-e-qmonth");
-      if (mb) mb.classList.toggle("on", hasField("after"));
-      const cb = pane.querySelector(".fx-e-qcloud");
-      if (cb) cb.classList.toggle("on", hasField("is_cloud") || hasField("is_cloude"));
+      pane.querySelectorAll(".fx-e-qbtn").forEach((b) => {
+        if (b._dyn === "month") b.classList.toggle("on", hasField("after"));
+        else if (b._dyn === "cloud") b.classList.toggle("on", hasField("is_cloud") || hasField("is_cloude"));
+        else if (b._pcards) b.classList.toggle("on", presetCardsOn(st.cards, b._pcards));
+      });
       const sb = pane.querySelector(".fx-e-search");
       if (sb) {
         sb.disabled = !q;
@@ -3801,6 +3876,13 @@ ${ICON_CSS}`;
       if (st.cards.some(isIt)) st.cards = st.cards.filter((c) => !isIt(c));
       else if (kind === "month") st.cards.push({ field: "after", join: "&&", rows: [{ op: "=", value: monthAgoOf(/* @__PURE__ */ new Date()) }] });
       else st.cards.push({ field: "is_cloud", join: "&&", rows: [{ op: "=", value: "false" }] });
+      st.focus = null;
+      refresh();
+    }
+    function togglePreset(preset) {
+      const pc = parseQueryToCards(preset && preset.content || "");
+      if (!pc.length) return;
+      st.cards = presetCardsOn(st.cards, pc) ? removePresetCards(st.cards, pc) : mergeCards(st.cards, pc);
       st.focus = null;
       refresh();
     }
@@ -3949,7 +4031,9 @@ ${ICON_CSS}`;
       loadQuery,
       insertPreset,
       toggleQuick,
+      togglePreset,
       addItem,
+      syncQuick: () => updateState(false),
       getQuery: () => cardsToQuery(st.cards),
       focusInfo: () => st.focus && st.cards[st.focus.ci] ? { card: st.cards[st.focus.ci], ri: st.focus.ri } : null,
       pageChanged: () => !st.loaded && currentQuery() !== st.lastParsed
@@ -3959,6 +4043,23 @@ ${ICON_CSS}`;
     return ++editorSeq;
   }
   const PRESET_KEY = "fofa-toolbox-presets";
+  const QUICK_SEED_KEY = "fofa-toolbox-quick-seeded";
+  // 快捷栏默认预设：dyn 标记走原有的动态切换逻辑（一个月内=点击时计算日期；排除云服务=识别 is_cloude 写法），
+  // 用户在管理器里改了搜索串后 dyn 会被清除，降级为普通静态预设
+  const DEFAULT_QUICK_PRESETS = [
+    { id: "qmonth", name: "一个月内", content: 'after="LastMonth"', quick: 1, icon: "time", dyn: "month", group: "" },
+    { id: "qcloud", name: "排除云服务", content: 'is_cloud="false"', quick: 1, icon: "cloud", dyn: "cloud", group: "" }
+  ];
+  function seedQuickPresets() {
+    try {
+      if (localStorage.getItem(QUICK_SEED_KEY)) return;
+      localStorage.setItem(QUICK_SEED_KEY, "1");
+      const arr = loadPresets();
+      for (const d of DEFAULT_QUICK_PRESETS) if (!arr.some((p) => p.dyn === d.dyn || String(p.id) === d.id)) arr.push(Object.assign({}, d, { ts: (/* @__PURE__ */ new Date()).toLocaleString() }));
+      savePresets(arr);
+    } catch (e) {
+    }
+  }
   function loadPresets() {
     try {
       const a = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]");
@@ -3993,6 +4094,9 @@ ${ICON_CSS}`;
         group: String(raw.group == null ? "" : raw.group).trim(),
         ts: String(raw.ts == null ? "" : raw.ts)
       };
+      if (raw.quick) it.quick = 1;
+      if (raw.icon) it.icon = String(raw.icon);
+      if (raw.dyn === "month" || raw.dyn === "cloud") it.dyn = raw.dyn;
       if (!it.name && !it.content) {
         skipped++;
         continue;
@@ -4028,12 +4132,13 @@ ${ICON_CSS}`;
     const groups = groupList(list, (p) => p.group);
     const editingId = el.dataset.editing || "";
     const showHeads = groups.length > 1 || groups.some((g) => g.group);
-    const NC = 5;
+    const NC = 6;
     let rows = "";
     for (const g of groups) {
       if (showHeads) rows += `<tr class="fx-l-ghead"><td colspan="${NC}">${ic("folder")} ${esc(g.group || "未分组")}<span>${g.items.length}</span></td></tr>`;
       for (const p of g.items) {
         rows += `<tr data-id="${p.id}"><td class="fx-rowdrag" draggable="true" title="拖动调整顺序（同组内）">${ic("drag")}</td>
+        <td class="fx-m-qcol"><b class="fx-m-pquick${p.quick ? " on" : ""}" title="${p.quick ? "已在查询编辑器顶部快捷栏，点击移出" : "加入查询编辑器顶部快捷栏：按钮一键切换该预设（再点一次移除）"}">${ic("quick")}</b></td>
         <td data-f="name" contenteditable="true" spellcheck="false">${esc(p.name || "")}</td>
         <td class="fx-l-mono fx-m-pcontent">${esc(p.content || "")}</td>
         <td data-f="group" contenteditable="true" spellcheck="false" title="分组（文件夹，一层；留空=未分组）">${esc(p.group || "")}</td>
@@ -4042,7 +4147,7 @@ ${ICON_CSS}`;
       }
     }
     el.querySelector(".fx-m-tablewrap").innerHTML = `<table class="fx-l-table">
-    <thead><tr><th style="width:26px"></th><th style="width:130px">名称</th><th>搜索串</th><th style="width:90px">分组</th><th style="width:210px">操作</th></tr></thead>
+    <thead><tr><th style="width:26px"></th><th style="width:40px" title="勾选的预设出现在查询编辑器顶部快捷栏，按钮一键切换（再点一次移除）">⚡</th><th style="width:130px">名称</th><th>搜索串</th><th style="width:90px">分组</th><th style="width:210px">操作</th></tr></thead>
     <tbody>${rows || `<tr><td colspan="${NC}" class="fx-l-empty">暂无预设：点「${ic("add")} 新建」，或到查询编辑器里「${ic("save")} 存为预设」</td></tr>`}</tbody>
   </table>`;
     const cnt = el.querySelector(".fx-l-count");
@@ -4064,13 +4169,17 @@ ${ICON_CSS}`;
       const arr = loadPresets();
       const it = arr.find((x) => String(x.id) === String(preset.id));
       if (it) {
+        if (it.dyn && it.content !== q) it.dyn = "";
         it.content = q;
         savePresets(arr);
       }
       const mgr = document.getElementById("fofa-preset-mgr");
       if (mgr) mgr.dataset.editing = "";
       renderPresetMgr();
-      if (editMain) renderPresetQuickList(editMain.pane);
+      if (editMain) {
+        renderPresetQuickList(editMain.pane);
+        renderQuickBar(editMain.pane);
+      }
       importToast(`${ic("ok")} 预设搜索串已保存`);
     });
     cell.querySelector(".fx-e-ccollapse").addEventListener("click", () => {
@@ -4107,7 +4216,10 @@ ${ICON_CSS}`;
         const res = mergePresets(raws, loadPresets());
         savePresets(res.list);
         renderPresetMgr();
-        if (editMain) renderPresetQuickList(editMain.pane);
+        if (editMain) {
+          renderPresetQuickList(editMain.pane);
+          renderQuickBar(editMain.pane);
+        }
         importToast(`${ic("ok")} 预设导入：新增 <b>${res.added}</b> 条，跳过 <b>${res.skipped}</b> 条（名称+搜索串重复或整条为空）`);
       });
     });
@@ -4134,6 +4246,21 @@ ${ICON_CSS}`;
     </div>
     <div class="fx-m-tablewrap"></div>`;
     el.querySelector(".fx-m-close").addEventListener("click", closePresetMgr);
+    el.querySelector(".fx-m-head").addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest && e.target.closest("input,button,select,textarea")) return;
+      const r = el.getBoundingClientRect();
+      el.style.left = r.left + "px";
+      el.style.top = r.top + "px";
+      el.style.transform = "none";
+      mgrDrag = { panel: el, dx: e.clientX - r.left, dy: e.clientY - r.top };
+      e.preventDefault();
+    });
+    el.querySelector(".fx-m-title").addEventListener("dblclick", () => {
+      el.style.left = "50%";
+      el.style.top = "50%";
+      el.style.transform = "translate(-50%,-50%)";
+    });
     el.querySelector(".fx-m-search").addEventListener("input", (e) => {
       el.dataset.filter = e.target.value;
       renderPresetMgr();
@@ -4163,7 +4290,10 @@ ${ICON_CSS}`;
       it[td.dataset.f] = td.innerText.replace(/\u00a0/g, " ").trim();
       savePresets(arr);
       if (td.dataset.f === "group") renderPresetMgr();
-      if (editMain) renderPresetQuickList(editMain.pane);
+      if (editMain) {
+        renderPresetQuickList(editMain.pane);
+        renderQuickBar(editMain.pane);
+      }
     });
     attachRowDrag(
       el,
@@ -4193,16 +4323,30 @@ ${ICON_CSS}`;
     );
     el.addEventListener("click", (e) => {
       const hit = (cls) => e.target.closest && e.target.closest(cls);
-      const row = hit(".fx-m-pins,.fx-m-povr,.fx-m-pedit,.fx-m-pdel");
+      const row = hit(".fx-m-pins,.fx-m-povr,.fx-m-pedit,.fx-m-pdel,.fx-m-pquick");
       if (!row) return;
       const id = row.closest("tr").dataset.id;
       if (id === void 0) return;
       const p = loadPresets().find((x) => String(x.id) === id);
       if (!p) return;
+      if (hit(".fx-m-pquick")) {
+        const arr = loadPresets();
+        const it = arr.find((x) => String(x.id) === id);
+        if (it) {
+          it.quick = it.quick ? 0 : 1;
+          savePresets(arr);
+          renderPresetMgr();
+          if (editMain) renderQuickBar(editMain.pane);
+        }
+        return;
+      }
       if (hit(".fx-m-pdel")) {
         savePresets(loadPresets().filter((x) => String(x.id) !== id));
         renderPresetMgr();
-        if (editMain) renderPresetQuickList(editMain.pane);
+        if (editMain) {
+          renderPresetQuickList(editMain.pane);
+          renderQuickBar(editMain.pane);
+        }
         return;
       }
       if (hit(".fx-m-pedit")) {
@@ -4229,15 +4373,31 @@ ${ICON_CSS}`;
     const list = scope && scope.querySelector(".fx-e-plist");
     if (!list) return;
     const arr = loadPresets();
-    list.innerHTML = (arr.length ? arr.map((p) => `
+    list.innerHTML = arr.length ? arr.map((p) => `
     <div class="fx-e-pitem" data-id="${p.id}">
       <span class="fx-e-pn" title="${esc(p.name)}">${esc(p.name)}</span>
       <span class="fx-e-pc" title="点击插入：${esc(p.content)}">${esc(p.content)}</span>
+      <b class="fx-e-pquick${p.quick ? " on" : ""}" title="${p.quick ? "从编辑器顶部快捷栏移出" : "加入编辑器顶部快捷栏（一键切换该预设）"}">${ic("quick")}</b>
       <b class="fx-e-pins" title="并入编辑器（同字段同拼接的卡自动合并去重）">插入</b>
       <b class="fx-e-pdel" title="删除此预设">${ic("close")}</b>
-    </div>`).join("") : `<div class="fx-e-pempty">暂无预设：输入名称后「${ic("save")} 存为预设」——保存焦点行（无焦点行时焦点卡 / 整条语句）</div>`) + `<div class="fx-e-pmgr"><b class="fx-e-pmgrob" title="打开管理预设：新建、编辑、分组、排序、搜索、JSON 导入导出">${ic("presetMgr")} 管理预设…</b></div>`;
+    </div>`).join("") : `<div class="fx-e-pempty">暂无预设：输入名称后「${ic("save")} 存为预设」——保存焦点行（无焦点行时焦点卡 / 整条语句）</div>`;
     const btn = scope.querySelector(".fx-e-pbtn");
     if (btn) btn.innerHTML = ic("expand") + ` 预设 (${arr.length})`;
+  }
+  function renderQuickBar(scope) {
+    const box = scope && scope.querySelector(".fx-e-qdyn");
+    if (!box) return;
+    const arr = loadPresets().filter((p) => p.quick && String(p.content || "").trim());
+    box.innerHTML = arr.map((p) => {
+      const tip = p.dyn === "month" ? "切换 after=一月内条件（再点一次移除，月末钳制）" : p.dyn === "cloud" ? "切换 is_cloud=&quot;false&quot; 排除云服务（兼容识别 is_cloude 写法；再点一次移除）" : `切换该预设（再点一次移除）：${esc(p.content || "")}`;
+      return `<button class="fx-e-qbtn" data-qid="${p.id}" title="${tip}">${ic(p.icon || "quick")} ${esc(p.name || "未命名")}</button>`;
+    }).join("");
+    box.querySelectorAll(".fx-e-qbtn").forEach((b) => {
+      const p = arr.find((x) => String(x.id) === String(b.dataset.qid)) || null;
+      b._dyn = p && p.dyn || "";
+      b._pcards = p && !p.dyn ? parseQueryToCards(p.content || "") : null;
+    });
+    if (editMain && editMain.pane === scope) editMain.syncQuick();
   }
   function buildEditor(pane) {
     const sfx = "e" + nextEditorSeq();
@@ -4245,10 +4405,12 @@ ${ICON_CSS}`;
     const editor = createEditor(pane);
     editMain = editor;
     renderPresetQuickList(pane);
+    renderQuickBar(pane);
     const pbox = pane.querySelector(".fx-e-pbox");
     pane.querySelector(".fx-e-pbtn").addEventListener("click", () => {
       pbox.style.display = pbox.style.display === "none" ? "" : "none";
     });
+    pane.querySelector(".fx-e-pmgrob").addEventListener("click", openPresetMgr);
     pane.querySelector(".fx-e-psave").addEventListener("click", () => {
       const f = editor.focusInfo();
       let content, defName = "预设";
@@ -4274,23 +4436,47 @@ ${ICON_CSS}`;
       }
     });
     pane.querySelector(".fx-e-plist").addEventListener("click", (e) => {
-      if (e.target.closest && e.target.closest(".fx-e-pmgrob")) {
-        openPresetMgr();
-        return;
-      }
       const item = e.target.closest && e.target.closest(".fx-e-pitem");
       if (!item) return;
       const p = loadPresets().find((x) => String(x.id) === item.dataset.id);
       if (!p) return;
+      if (e.target.closest(".fx-e-pquick")) {
+        const arr = loadPresets();
+        const it = arr.find((x) => String(x.id) === item.dataset.id);
+        if (it) {
+          it.quick = it.quick ? 0 : 1;
+          savePresets(arr);
+          renderPresetQuickList(pane);
+          renderQuickBar(pane);
+        }
+        return;
+      }
       if (e.target.closest(".fx-e-pdel")) {
         savePresets(loadPresets().filter((x) => String(x.id) !== item.dataset.id));
         renderPresetQuickList(pane);
+        renderQuickBar(pane);
         return;
       }
       if (e.target.closest(".fx-e-pins") || e.target.closest(".fx-e-pc")) editor.insertPreset(p.content);
     });
-    pane.querySelector(".fx-e-qmonth").addEventListener("click", () => editor.toggleQuick("month"));
-    pane.querySelector(".fx-e-qcloud").addEventListener("click", () => editor.toggleQuick("cloud"));
+    const qdyn = pane.querySelector(".fx-e-qdyn");
+    if (qdyn) qdyn.addEventListener("click", (e) => {
+      const btn = e.target.closest && e.target.closest(".fx-e-qbtn");
+      if (!btn) return;
+      const p = loadPresets().find((x) => String(x.id) === String(btn.dataset.qid));
+      if (!p) {
+        renderQuickBar(pane);
+        return;
+      }
+      if (p.dyn === "month") editor.toggleQuick("month");
+      else if (p.dyn === "cloud") editor.toggleQuick("cloud");
+      else editor.togglePreset(p);
+    });
+    if (qdyn) qdyn.addEventListener("wheel", (e) => {
+      if (qdyn.scrollWidth <= qdyn.clientWidth || !e.deltaY) return;
+      e.preventDefault();
+      qdyn.scrollLeft += e.deltaY;
+    }, { passive: false });
     pane.querySelector(".fx-e-reload").addEventListener("click", () => {
       const q = currentQuery();
       if (!q) {
@@ -4346,6 +4532,7 @@ ${ICON_CSS}`;
   initStage();
   initToolboxDrag();
   purgeEmptyLib();
+  seedQuickPresets();
   initToolboxBtn();
   initComplete();
   initRubber();
